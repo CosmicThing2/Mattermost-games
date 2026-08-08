@@ -1,0 +1,11 @@
+# Build output
+/dist/
+/server/dist/
+
+# Coverage
+coverage.out
+
+# Editor and OS noise
+.DS_Store
+.idea/
+.vscode/
