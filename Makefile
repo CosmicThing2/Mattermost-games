@@ -51,18 +51,21 @@ server:
 		output=server/dist/plugin-$$platform; \
 		if [ "$$os" = "windows" ]; then output=$$output.exe; fi; \
 		echo "Building $$output"; \
-		GOOS=$$os GOARCH=$$arch CGO_ENABLED=0 $(GO) build -trimpath -o $$output ./server || exit 1; \
+		GOOS=$$os GOARCH=$$arch CGO_ENABLED=0 $(GO) build -trimpath -ldflags="-s -w" -o $$output ./server || exit 1; \
 	done
 
 ## Assemble the installable plugin bundle.
 .PHONY: bundle
 bundle:
 	rm -rf dist/$(PLUGIN_ID)
-	mkdir -p dist/$(PLUGIN_ID)
+	mkdir -p dist/$(PLUGIN_ID)/server
 	cp plugin.json dist/$(PLUGIN_ID)/
-	cp -r server/dist dist/$(PLUGIN_ID)/server
-	cd dist && tar -cvzf $(BUNDLE_NAME) $(PLUGIN_ID)
+	# The layout has to match the paths in plugin.json, which point at
+	# server/dist/, so the dist directory is copied rather than flattened.
+	cp -r server/dist dist/$(PLUGIN_ID)/server/dist
+	cd dist && tar -czf $(BUNDLE_NAME) $(PLUGIN_ID)
 	@echo "Bundle built at dist/$(BUNDLE_NAME)"
+	@tar -tzf dist/$(BUNDLE_NAME)
 
 ## Build everything an administrator needs to upload.
 .PHONY: dist
